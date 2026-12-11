@@ -1,0 +1,42 @@
+### 1. NEGATIVE CASE: Coba Approve SHP-2026-002 yang masih DRAFT (Harus ditolak 400)
+PATCH http://localhost:5000/api/shipments/2/transition
+Content-Type: application/json
+
+{
+  "targetStatus": "APPROVED",
+  "actorName": "QA Officer (Budi)",
+  "recordedTemp": 4.5
+}
+
+### 2. NEGATIVE CASE: Coba Approve SHP-2026-001 dengan suhu penyimpangan 12°C (Harus ditolak 400)
+PATCH http://localhost:5000/api/shipments/1/transition
+Content-Type: application/json
+
+{
+  "targetStatus": "APPROVED",
+  "actorName": "QA Officer (Budi)",
+  "recordedTemp": 12.0
+}
+
+### 3. POSITIVE CASE: Approve SHP-2026-001 (Catatan: Pastikan suhu sesuai produk, atau uji pada shipment single-product)
+# Karena SHP-2026-001 berisi Sinovac (2..8°C) dan Pfizer (-80..-60°C),
+# jika dikarantina dengan suhu 10°C, batch Sinovac akan otomatis ikut ter-QUARANTINE!
+PATCH http://localhost:5000/api/shipments/1/transition
+Content-Type: application/json
+
+{
+  "targetStatus": "QUARANTINED",
+  "actorName": "QA Officer (Budi)",
+  "recordedTemp": 10.5,
+  "notes": "Cold box mengalami kenaikan suhu di atas 8 derajat"
+}
+
+### 4. NEGATIVE CASE: Kirim ulang permintaan pada shipment yang sudah QUARANTINED (Harus ditolak 400)
+PATCH http://localhost:5000/api/shipments/1/transition
+Content-Type: application/json
+
+{
+  "targetStatus": "APPROVED",
+  "actorName": "QA Officer (Budi)",
+  "recordedTemp": 4.0
+}

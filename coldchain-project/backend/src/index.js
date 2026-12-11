@@ -2,6 +2,7 @@ import express from 'express';
 import cors from 'cors';
 import dotenv from 'dotenv';
 import prisma from './config/db.js';
+import shipmentRoutes from './routes/shipment.routes.js'; // Ridwan
 
 dotenv.config();
 
@@ -34,7 +35,19 @@ app.get('/api/health', async (req, res, next) => {
   }
 });
 
-// Global Error Handler terpusat
+// Routes Utama Aplikasi
+app.use('/api/shipments', shipmentRoutes); // Ridwan
+
+
+// Handler jika endpoint tidak ditemukan (404)
+app.use((req, res) => {
+  res.status(404).json({
+    success: false,
+    message: `Endpoint ${req.method} ${req.originalUrl} tidak ditemukan`,
+  });
+});
+
+// Global Error Handler terpusat (wajib paling bawah)
 app.use((err, req, res, next) => {
   console.error(err);
   const statusCode = err.statusCode || 500;
