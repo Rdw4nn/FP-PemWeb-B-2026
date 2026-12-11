@@ -1,0 +1,104 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum BatchQaStatus {
+  RELEASED
+  QUARANTINED
+  EXPIRED
+}
+
+enum FacilityType {
+  RUMAH_SAKIT
+  PUSKESMAS
+  KLINIK
+}
+
+enum ShipmentStatus {
+  DRAFT
+  PENDING_QA
+  APPROVED
+  QUARANTINED
+  DELIVERED
+}
+
+model VaccineProduct {
+  id           Int            @id @default(autoincrement())
+  name         String         @unique
+  manufacturer String
+  minTemp      Float
+  maxTemp      Float
+  createdAt    DateTime       @default(now())
+  batches      VaccineBatch[]
+}
+
+model VaccineBatch {
+  id            Int            @id @default(autoincrement())
+  productId     Int
+  batchNumber   String         @unique
+  expiryDate    DateTime
+  availableQty  Int
+  qaStatus      BatchQaStatus  @default(RELEASED)
+  version       Int            @default(1) // Untuk pencegahan race condition
+  createdAt     DateTime       @default(now())
+  updatedAt     DateTime       @updatedAt
+
+  product       VaccineProduct @relation(fields: [productId], references: [id])
+  shipmentItems ShipmentItem[]
+}
+
+model Facility {
+  id        Int          @id @default(autoincrement())
+  name      String
+  type      FacilityType
+  city      String
+  address   String
+  createdAt DateTime     @default(now())
+  shipments Shipment[]
+}
+
+model Shipment {
+  id           Int            @id @default(autoincrement())
+  shipmentCode String         @unique
+  facilityId   Int
+  status       ShipmentStatus @default(DRAFT)
+  notes        String?
+  createdAt    DateTime       @default(now())
+  updatedAt    DateTime       @updatedAt
+
+  facility     Facility       @relation(fields: [facilityId], references: [id])
+  items        ShipmentItem[]
+  auditLogs    AuditLog[]
+}
+
+model ShipmentItem {
+  id            Int          @id @default(autoincrement())
+  shipmentId    Int
+  batchId       Int
+  quantity      Int
+  inspectedTemp Float?
+
+  shipment      Shipment     @relation(fields: [shipmentId], references: [id], onDelete: Cascade)
+  batch         VaccineBatch @relation(fields: [batchId], references: [id])
+
+  @@unique([shipmentId, batchId])
+}
+
+model AuditLog {
+  id           Int             @id @default(autoincrement())
+  shipmentId   Int
+  actorName    String
+  action       String
+  fromStatus   ShipmentStatus?
+  toStatus     ShipmentStatus
+  recordedTemp Float?
+  notes        String?
+  createdAt    DateTime        @default(now())
+
+  shipment     Shipment        @relation(fields: [shipmentId], references: [id], onDelete: Cascade)
+}
