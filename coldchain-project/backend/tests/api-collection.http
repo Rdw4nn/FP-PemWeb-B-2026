@@ -1,0 +1,205 @@
+@baseUrl = http://localhost:5000/api
+
+### ============================================================
+### 1. HEALTH CHECK & DASHBOARD AGGREGATION
+### ============================================================
+
+### Health Check
+GET {{baseUrl}}/health
+
+### Dashboard Stats (default criticalThreshold = 20)
+GET {{baseUrl}}/dashboard/stats
+
+### Dashboard Stats dengan custom criticalThreshold = 50
+GET {{baseUrl}}/dashboard/stats?criticalThreshold=50
+
+
+### ============================================================
+### 2. DROPDOWN OPTIONS (AUTO-FILTER LAYAK PAKAI & FEFO)
+### ============================================================
+
+### Opsi Batch Layak Pakai (RELEASED, stok > 0, belum expired, urut FEFO)
+GET {{baseUrl}}/options/batches
+
+### Opsi Batch Layak Pakai berdasarkan Produk tertentu
+GET {{baseUrl}}/options/batches?productId=1
+
+### Opsi Fasilitas Kesehatan
+GET {{baseUrl}}/options/facilities
+
+### Opsi Produk Vaksin
+GET {{baseUrl}}/options/products
+
+
+### ============================================================
+### 3. MASTER DATA CRUD - VACCINE PRODUCTS
+### ============================================================
+
+### List Produk Vaksin (dengan search)
+GET {{baseUrl}}/products?search=Sinovac
+
+### Detail Produk Vaksin
+GET {{baseUrl}}/products/1
+
+### Tambah Produk Vaksin (POSITIVE)
+POST {{baseUrl}}/products
+Content-Type: application/json
+
+{
+  "name": "Moderna Spikevax",
+  "manufacturer": "Moderna",
+  "minTemp": -25.0,
+  "maxTemp": -15.0
+}
+
+### Tambah Produk Vaksin (NEGATIVE ZOD: minTemp >= maxTemp -> harus 400)
+POST {{baseUrl}}/products
+Content-Type: application/json
+
+{
+  "name": "Produk Invalid",
+  "manufacturer": "Test",
+  "minTemp": 10.0,
+  "maxTemp": 2.0
+}
+
+### Update Produk Vaksin
+PUT {{baseUrl}}/products/4
+Content-Type: application/json
+
+{
+  "minTemp": -20.0,
+  "maxTemp": -15.0
+}
+
+### Hapus Produk Vaksin
+DELETE {{baseUrl}}/products/4
+
+
+### ============================================================
+### 4. MASTER DATA CRUD - VACCINE BATCHES
+### ============================================================
+
+### List Batch (filter by qaStatus)
+GET {{baseUrl}}/batches?qaStatus=RELEASED
+
+### Tambah Batch Vaksin (POSITIVE)
+POST {{baseUrl}}/batches
+Content-Type: application/json
+
+{
+  "productId": 1,
+  "batchNumber": "SNV-2026-C03",
+  "expiryDate": "2027-11-30",
+  "availableQty": 150,
+  "qaStatus": "RELEASED"
+}
+
+### Tambah Batch Vaksin (NEGATIVE ZOD: stok negatif -> harus 400)
+POST {{baseUrl}}/batches
+Content-Type: application/json
+
+{
+  "productId": 1,
+  "batchNumber": "SNV-BAD",
+  "expiryDate": "2027-11-30",
+  "availableQty": -10
+}
+
+
+### ============================================================
+### 5. MASTER DATA CRUD - FACILITIES
+### ============================================================
+
+### List Fasilitas Kesehatan (filter type & city)
+GET {{baseUrl}}/facilities?type=RUMAH_SAKIT&city=Surabaya
+
+### Tambah Fasilitas Kesehatan (POSITIVE)
+POST {{baseUrl}}/facilities
+Content-Type: application/json
+
+{
+  "name": "Klinik Sehat ITS",
+  "type": "KLINIK",
+  "city": "Surabaya",
+  "address": "Jl. Teknik Kimia Kampus ITS Sukolilo"
+}
+
+
+### ============================================================
+### 6. QUERY ENGINE & CRUD SHIPMENT (DRAFT)
+### ============================================================
+
+### Search, Filter, Sort & Pagination Shipments
+GET {{baseUrl}}/shipments?search=SHP&status=PENDING_QA&sortBy=createdAt&sortOrder=desc&page=1&limit=5
+
+### Detail Shipment beserta AuditLog kronologis
+GET {{baseUrl}}/shipments/1
+
+### Buat Draft Shipment Baru (Multi-Batch, auto-generate shipmentCode)
+POST {{baseUrl}}/shipments
+Content-Type: application/json
+
+{
+  "facilityId": 1,
+  "actorName": "Staf Gudang (Bara)",
+  "notes": "Pengiriman darurat vaksinasi",
+  "items": [
+    { "batchId": 1, "quantity": 10 }
+  ]
+}
+
+### Buat Draft Shipment (NEGATIVE ZOD: duplikat batchId -> harus 400)
+POST {{baseUrl}}/shipments
+Content-Type: application/json
+
+{
+  "facilityId": 1,
+  "items": [
+    { "batchId": 1, "quantity": 5 },
+    { "batchId": 1, "quantity": 5 }
+  ]
+}
+
+### Update Draft Shipment (Hanya boleh saat status DRAFT)
+PUT {{baseUrl}}/shipments/2
+Content-Type: application/json
+
+{
+  "notes": "Catatan draft diperbarui",
+  "items": [
+    { "batchId": 2, "quantity": 40 }
+  ]
+}
+
+### NEGATIVE: Coba Update Shipment yang sudah PENDING_QA (Harus ditolak 400)
+PUT {{baseUrl}}/shipments/1
+Content-Type: application/json
+
+{
+  "notes": "Coba ubah ilegal"
+}
+
+
+### ============================================================
+### 7. DEMO MANIPULASI STATUS ILEGAL (STATE MACHINE GUARD)
+### ============================================================
+
+### NEGATIVE: Manipulasi langsung DRAFT -> APPROVED (Harus ditolak 400)
+PATCH {{baseUrl}}/shipments/2/transition
+Content-Type: application/json
+
+{
+  "targetStatus": "APPROVED",
+  "actorName": "Attacker",
+  "recordedTemp": 4.0
+}
+
+### NEGATIVE: Manipulasi langsung DRAFT -> DELIVERED (Harus ditolak 400)
+PATCH {{baseUrl}}/shipments/2/transition
+Content-Type: application/json
+
+{
+  "targetStatus": "DELIVERED",
+  "actorName": "Attacker"
+}
