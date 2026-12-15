@@ -36,9 +36,7 @@ export default function ShipmentFormPage() {
     loading,
     reload,
   } = useAsync(loadOptions);
-  // ini milik ciko - akhir
 
-  // ini milik ciko - awal
   // Menyimpan fasilitas yang dipilih dan isi setiap baris batch.
   const [facilityId, setFacilityId] = useState('');
   const [items, setItems] = useState([{ batchId: '', quantity: '1' }]);
@@ -61,9 +59,7 @@ export default function ShipmentFormPage() {
   function removeItemRow(index) {
     setItems((currentItems) => currentItems.filter((_, itemIndex) => itemIndex !== index));
   }
-  // ini milik ciko - akhir
 
-  // ini milik ciko - awal
   // Memvalidasi pilihan dan stok, membuat draft melalui API, lalu membuka halaman detailnya.
   const navigate = useNavigate();
   const toast = useToast();
@@ -243,7 +239,6 @@ export default function ShipmentFormPage() {
                         </option>
                       ))}
                     </select>
-                    {/* ini milik ciko - awal */}
                     {/* Mengingatkan pengguna bila batch yang dipilih bukan prioritas FEFO produk tersebut. */}
                     {options.batches.find((batch) => String(batch.id) === item.batchId)?.fefoRecommendedBatch && (
                       <p className="mt-2 rounded-md bg-amber-50 p-2 text-xs text-amber-800" role="status">
@@ -254,7 +249,6 @@ export default function ShipmentFormPage() {
                         } karena tanggal kedaluwarsanya lebih dekat.
                       </p>
                     )}
-                    {/* ini milik ciko - akhir */}
                   </div>
 
                   <div>
@@ -286,7 +280,6 @@ export default function ShipmentFormPage() {
               ))}
             </div>
           </section>
-          {/* ini milik ciko - awal */}
           {/* Mengumpulkan metadata opsional, error submit, dan tombol pembuatan draft. */}
           <div className="grid gap-4 border-t border-slate-200 pt-5 sm:grid-cols-2">
             {/* Menyimpan identitas petugas pembuat draft bila diisi. */}
@@ -333,7 +326,6 @@ export default function ShipmentFormPage() {
               Buat draft pengiriman
             </Button>
           </div>
-          {/* ini milik ciko - akhir */}
         </form>
       ) : null}
       {/* ini milik ciko - akhir */}

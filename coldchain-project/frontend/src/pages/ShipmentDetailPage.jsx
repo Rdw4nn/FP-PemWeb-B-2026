@@ -27,9 +27,7 @@ export default function ShipmentDetailPage() {
     loading,
     reload,
   } = useAsync(fetchShipment);
-  // ini milik ciko - akhir
 
-  // ini milik ciko - awal
   // Menyiapkan input petugas, suhu, catatan, validasi respons API, dan pengiriman transisi status.
   const toast = useToast();
   const [actorName, setActorName] = useState('');
@@ -179,7 +177,6 @@ export default function ShipmentDetailPage() {
               </table>
             </div>
           </section>
-          {/* ini milik ciko - awal */}
           {/* Menampilkan AuditLog secara kronologis dengan pelaku, perubahan status, suhu, dan catatan. */}
           <section className={`${cardClassName} p-6`}>
             <h2 className="text-base font-semibold text-slate-900">Riwayat aktivitas</h2>
@@ -239,8 +236,6 @@ export default function ShipmentDetailPage() {
               <p className="mt-5 text-sm text-slate-500">Belum ada riwayat aktivitas.</p>
             )}
           </section>
-          {/* ini milik ciko - akhir */}
-          {/* ini milik ciko - awal */}
           {/* Menampilkan field dan tombol transisi yang diizinkan untuk status saat ini. */}
           {shipment.allowedNextStatuses?.length > 0 && (
             <section className={`${cardClassName} space-y-5 p-6`}>
@@ -341,7 +336,6 @@ export default function ShipmentDetailPage() {
               </div>
             </section>
           )}
-          {/* ini milik ciko - akhir */}
         </div>
       ) : null}
       {/* ini milik ciko - akhir */}
